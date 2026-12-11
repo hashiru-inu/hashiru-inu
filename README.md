@@ -6,9 +6,11 @@
 
 ## ダウンロード
 
-👉 **[いちばん新しい版のZIPをダウンロード](https://github.com/hashiru-inu/hashiru-inu/releases/latest/download/hashiru-inu.zip)**
+👉 **[いちばん新しい版のZIPをダウンロード](https://github.com/hashiru-inu/hashiru-inu/raw/main/hashiru-inu.zip)**（v3.0）
 
-これまでの版は [リリースの一覧](https://github.com/hashiru-inu/hashiru-inu/releases) にあります。
+### 変わったこと
+
+- **v3.0**：犬種が7つ増えました（ビーグル、パグ、マルチーズ、ボーダーコリー、ミニチュアシュナウザー、セントバーナード、シベリアンハスキー）。ほかの動物を選べるようになりました（うさぎ、ハムスター、キツネ、タヌキ、パンダ、リス、さる、ビーバー、アルパカ）。マウスを乗せると、頭の上に名前が出ます
 
 ## 入れ方
 
