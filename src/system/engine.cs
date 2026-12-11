@@ -42,6 +42,7 @@ public struct Foot { public bool Fk; public double X, Lift, Dr, A1, A2, A3;
 
 public class Pet {
   public Canvas W; public bool Cat, Grow; public double K, Stage; // Stage 0赤ちゃん 1子ども 2大人
+  public bool Img; // 1枚の絵の子（足が動かないので、跳ねて進む）
   public string Id, Name, Sub, Cry, State = "run", Cheer; public double CheerEnd; // Sub は名札の2行目、Cry は車に乗ったときの声
   public double Drop = 14, SDrop = 17, Ang = -15, RY = -7, RR = -11, Run, Walk, MX, MY, EX, ERot, EHead, BK = 1;
   public double X, Y, F, Vx, Sl, Until, T0, Ph, Jump = -1, Bl, GaitT, Acc; public int Dir = 1; public bool Hold, Bone; public Pet Tgt;
@@ -111,6 +112,7 @@ public class Pet {
     else if (Moving || (st == "sit" && Math.Abs(Vx) > 12)) {
       Gait(dt, now, ref rot, ref ty, ref hd); GaitT = Math.Min(1, GaitT + dt * 4); rate = 16 + 60 * GaitT;
       double sp = Math.Min(1, Math.Abs(Vx) / Math.Max(1, Run)); double t = Ph * 2 * Math.PI;
+      if (Img) { double go2 = Math.Min(1, Math.Abs(Vx) / K / 12); ty = -Math.Abs(Sin(t)) * (5 + 7 * sp) * go2; rot = -5 * Math.Cos(t) * go2; hd = 0; }
       if (Cat) tail = sp > 0.5 ? -35 + 8 * Sin(t) : 8 + 5 * Sin(n * 3); else tail = sp > 0.5 ? 13 * Sin(t) : 11 * Sin(n * 8);
       ear = sp * (-14 + 12 * Sin(t));
     }

@@ -1,5 +1,5 @@
 ﻿# 走る犬アプリ 本体  ※保存は UTF-8 BOM つき
-param([switch]$Auto,[string]$Cfg='',[string]$StartDir='',[string]$ShotUi='',[int]$Test=0)
+param([switch]$Auto,[switch]$Updated,[string]$Cfg='',[string]$StartDir='',[string]$ShotUi='',[int]$Test=0)
 $ErrorActionPreference='Stop'
 $sfx=$(if($Test -or $ShotUi){'Test'}else{''})
 $opened=New-Object Threading.EventWaitHandle($false,[Threading.EventResetMode]::AutoReset,"Local\HashiruInuOpen$sfx")
@@ -9,6 +9,7 @@ if(-not $made){ if(-not $Auto){ [void]$opened.Set() }; exit }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Windows.Forms
 . (Join-Path $PSScriptRoot 'breeds.ps1')
 . (Join-Path $PSScriptRoot 'cats.ps1')
+$picDir=$PSScriptRoot
 . (Join-Path $PSScriptRoot 'animals.ps1')
 $kinds=@($breeds)+@($cats)+@($animals)
 # 犬・猫・ほかの動物のどれか
@@ -22,15 +23,15 @@ function Load-X($text){ [xml]$doc=$text; [Windows.Markup.XamlReader]::Load((New-
 function Find-Breed($id){ foreach($b in $kinds){ if($b.Id -eq $id){ return $b } }; $breeds[0] }
 function Find-Color($b,$name){ foreach($c in $b.Colors){ if($c.Name -eq $name){ return $c } }; $b.Colors[0] }
 # ---- 設定 ----
-$set=@{Area=0;Count=2;CatN=1;EtcN=0;Peek=1;Mouse=1;Dance=2;Ride=1;Size=1;Speed=1;Ball=2;Meal=2;Auto=$false;Dogs=@(
+$set=@{Area=0;Count=2;CatN=1;EtcN=0;Upd=1;Peek=1;Mouse=1;Dance=2;Ride=1;Size=1;Speed=1;Ball=2;Meal=2;Auto=$false;Dogs=@(
   @{Breed='corgi';Color='レッド＆ホワイト';Name=''},@{Breed='dachs';Color='ブラック＆タン';Name=''},
   @{Breed='shiba';Color='赤';Name=''},@{Breed='toypoodle';Color='アプリコット';Name=''});Cats=@(
   @{Breed='chatora';Color='茶トラ';Name=''},@{Breed='mike';Color='三毛';Name=''},@{Breed='kuro';Color='黒';Name=''},@{Breed='fold';Color='クリーム';Name=''});Etcs=@(
-  @{Breed='rabbit';Color='白';Name=''},@{Breed='hamster';Color='ゴールデン';Name=''},@{Breed='squirrel';Color='茶色';Name=''},@{Breed='panda';Color='パンダ';Name=''})}
+  @{Breed='rabbit';Color='うさぎ';Name=''},@{Breed='penguin';Color='ペンギン';Name=''},@{Breed='monkey';Color='さる';Name=''},@{Breed='panda';Color='パンダ';Name=''})}
 $firstRun=-not (Test-Path -LiteralPath $Cfg)
 if(-not $firstRun){ try{
   $j=Get-Content -LiteralPath $Cfg -Raw -Encoding UTF8|ConvertFrom-Json
-  foreach($q in @('Count',0,4),@('CatN',0,4),@('EtcN',0,4),@('Peek',0,1),@('Mouse',0,1),@('Dance',0,2),@('Ride',0,1),@('Size',0,2),@('Speed',0,2),@('Ball',0,3),@('Meal',0,3),@('Area',0,1)){ if($null -eq $j.($q[0])){continue}; $v=[int]$j.($q[0]); if($v -ge $q[1] -and $v -le $q[2]){ $set[$q[0]]=$v } }
+  foreach($q in @('Count',0,4),@('CatN',0,4),@('EtcN',0,4),@('Upd',0,1),@('Peek',0,1),@('Mouse',0,1),@('Dance',0,2),@('Ride',0,1),@('Size',0,2),@('Speed',0,2),@('Ball',0,3),@('Meal',0,3),@('Area',0,1)){ if($null -eq $j.($q[0])){continue}; $v=[int]$j.($q[0]); if($v -ge $q[1] -and $v -le $q[2]){ $set[$q[0]]=$v } }
   $set.Auto=[bool]$j.Auto
   for($i=0;$i -lt 4 -and $i -lt @($j.Dogs).Count;$i++){ $o=@($j.Dogs)[$i]; $b=Find-Breed $o.Breed; if((Get-Grp $b) -eq 'dog'){ $set.Dogs[$i]=@{Breed=$b.Id;Color=(Find-Color $b $o.Color).Name;Name=[string]$o.Name} } }
   for($i=0;$i -lt 4 -and $j.Cats -and $i -lt @($j.Cats).Count;$i++){ $o=@($j.Cats)[$i]; $b=Find-Breed $o.Breed; if($b.Kind -eq 'cat'){ $set.Cats[$i]=@{Breed=$b.Id;Color=(Find-Color $b $o.Color).Name;Name=[string]$o.Name} } }
@@ -75,9 +76,9 @@ function New-Dog($slot,$gi){
   $w=Load-X "<Canvas $nsx Width='$(190*$scale)' Height='$(144*$scale)' Cursor='Hand'><Canvas x:Name='All' Width='190' Height='144'><Canvas Canvas.Left='16' Canvas.Top='16'><Ellipse x:Name='Shadow' Width='112' Height='9' Canvas.Left='20' Canvas.Top='111' Fill='#30000000'/><Canvas x:Name='Body'>$art</Canvas>$curl$dirt</Canvas></Canvas><TextBlock x:Name='Zzz' Visibility='Hidden' Text='z z Z' FontFamily='Arial' FontStyle='Italic' FontWeight='Bold' FontSize='15' Foreground='White' Canvas.Left='$(60*$scale)' Canvas.Top='$(26*$scale)'/></Canvas>"
   $q=$(if($b.Geo){$b.Geo}elseif($isCat){@(100,52,15,-1)}else{$geo[$b.Id]}); $dr=0.0; if($b.Drop){$dr=[double]$b.Drop}
   $d=New-Object HI.Pet -ArgumentList @($w,$b.Id,$isCat,[double]$scale,[Math]::Sqrt($b.S*(0.5+0.5*$g.K)),[double]$spdK[$set.Speed],[double]$g.Stage,$dr,[double[]]$q,[double]$g.Head)
-  if($g.Eye -ne 1){ foreach($n in 'EyeO','EyeC'){ $el=$w.FindName($n); $bd=$(if($n -eq 'EyeO'){[Windows.Media.VisualTreeHelper]::GetDescendantBounds($el)}else{$el.Data.Bounds}); if(-not $bd.IsEmpty){ $el.RenderTransform=New-Object Windows.Media.ScaleTransform($g.Eye,$g.Eye,($bd.X+$bd.Width/2),($bd.Y+$bd.Height/2)) } } }
+  if($g.Eye -ne 1){ foreach($n in 'EyeO','EyeC'){ $el=$w.FindName($n); if(-not $el){ continue }; $bd=$(if($n -eq 'EyeO'){[Windows.Media.VisualTreeHelper]::GetDescendantBounds($el)}else{$el.Data.Bounds}); if(-not $bd.IsEmpty){ $el.RenderTransform=New-Object Windows.Media.ScaleTransform($g.Eye,$g.Eye,($bd.X+$bd.Width/2),($bd.Y+$bd.Height/2)) } } }
   # マウスを乗せると頭の上に出る名札（engine.cs の StepTag）
-  $d.Name=$(if($slot.Name){$slot.Name}else{$b.Name})
+  $d.Name=$(if($slot.Name){$slot.Name}else{$b.Name}); $d.Img=[bool]$b.Pic
   $d.Sub=(@($(if($slot.Name){$b.Name}),$g.Text)|Where-Object{$_}) -join '・'
   if($b.Cry){ $d.Cry=$b.Cry }
   $d }
@@ -111,7 +112,12 @@ function Get-Slot($t,$i){ if($i -lt 4){$t['Dogs'][$i]}elseif($i -lt 8){$t['Cats'
 function Slot-Grp($i){ if($i -lt 4){'dog'}elseif($i -lt 8){'cat'}else{'etc'} }
 function Slot-Label($i){ if($i -lt 4){"犬$($i+1)"}elseif($i -lt 8){"猫$($i-3)"}else{"動物$($i-7)"} }
 # 乗り物の運転手になる顔の絵（首の付け根が原点）
-function New-Head($slot){ try{ $b=Find-Breed $slot.Breed; $w=Load-X "<Canvas $nsx Width='300' Height='300'><Canvas Canvas.Left='0'>$(& $b.F (Find-Color $b $slot.Color))</Canvas></Canvas>"; $hd=$w.FindName('Head'); [void]$hd.Parent.Children.Remove($hd); $hd.RenderTransform=$null; [Windows.Controls.Canvas]::SetLeft($hd,100);[Windows.Controls.Canvas]::SetTop($hd,100); $c=New-Object Windows.Controls.Canvas; $c.Width=200;$c.Height=200; [void]$c.Children.Add($hd); $c.Measure((New-Object Windows.Size 200,200)); $c.Arrange((New-Object Windows.Rect 0,0,200,200)); $c.UpdateLayout()
+function New-Head($slot){ try{ $b=Find-Breed $slot.Breed
+  # 1枚の絵の子は、絵をそのまま運転手にする
+  if($b.Pic){ $c=Find-Color $b $slot.Color; $bi=New-Object Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource=[Uri](Join-Path $PSScriptRoot $c.Img); $bi.CacheOption='OnLoad'; $bi.EndInit()
+    $src=$(if($c.Flip){ New-Object Windows.Media.Imaging.TransformedBitmap($bi,(New-Object Windows.Media.ScaleTransform(-1,1))) }else{ $bi }); $src.Freeze()
+    $o=New-Object HI.Driver; $o.Img=$src; $o.H=34.0; $o.W=34.0*[double]$c.R; $o.X=-$o.W/2; $o.Y=-28.0; return $o }
+  $w=Load-X "<Canvas $nsx Width='300' Height='300'><Canvas Canvas.Left='0'>$(& $b.F (Find-Color $b $slot.Color))</Canvas></Canvas>"; $hd=$w.FindName('Head'); [void]$hd.Parent.Children.Remove($hd); $hd.RenderTransform=$null; [Windows.Controls.Canvas]::SetLeft($hd,100);[Windows.Controls.Canvas]::SetTop($hd,100); $c=New-Object Windows.Controls.Canvas; $c.Width=200;$c.Height=200; [void]$c.Children.Add($hd); $c.Measure((New-Object Windows.Size 200,200)); $c.Arrange((New-Object Windows.Rect 0,0,200,200)); $c.UpdateLayout()
   $q=[Windows.Media.VisualTreeHelper]::GetDescendantBounds($hd); $r=New-Object Windows.Media.Imaging.RenderTargetBitmap 400,400,192,192,([Windows.Media.PixelFormats]::Pbgra32); $r.Render($c); $x0=[Math]::Max(0,[int](($q.X+100)*2));$y0=[Math]::Max(0,[int](($q.Y+100)*2));$ww=[Math]::Min(400-$x0,[int]($q.Width*2));$hh=[Math]::Min(400-$y0,[int]($q.Height*2)); $i=New-Object Windows.Media.Imaging.CroppedBitmap $r,(New-Object Windows.Int32Rect $x0,$y0,$ww,$hh); $i.Freeze(); $o=New-Object HI.Driver; $o.Img=$i;$o.X=$x0/2-100;$o.Y=$y0/2-100;$o.W=$ww/2;$o.H=$hh/2; $o }catch{ $null } }
 function Build-Dogs{
   [HI.Car]::Off(); [HI.Eng]::Clear(); [HI.Eng]::Wide=[bool]$set.Area; [HI.Eng]::PeekOn=[bool]$set['Peek']; [HI.Eng]::MouseOn=[bool]$set['Mouse']; [HI.Eng]::DanceT=[double[]]@($danceT[$set['Dance']]|Where-Object{$_}); [HI.Eng]::BallT=[double[]]@($ballT[$set.Ball]|Where-Object{$_}); [HI.Eng]::MealT=[double[]]@($mealT[$set.Meal]|Where-Object{$_})
@@ -119,7 +125,7 @@ function Build-Dogs{
   [HI.Car]::RideOn=[bool]$set['Ride']; [HI.Car]::Heads.Clear(); foreach($i in (Get-Use $set)){ [HI.Car]::Heads.Add((New-Head (Get-Slot $set $i))) }; [HI.Car]::Reset()
   [HI.Eng]::Timers(); Set-Menu; Show-Cheer }
 # ---- 選ぶ画面 ----
-function Copy-Set($s){ @{Area=$s['Area'];Count=$s['Count'];CatN=$s['CatN'];EtcN=$s['EtcN'];Peek=$s['Peek'];Mouse=$s['Mouse'];Dance=$s['Dance'];Ride=$s['Ride'];Size=$s.Size;Speed=$s.Speed;Ball=$s.Ball;Meal=$s.Meal;Auto=$s.Auto;Dogs=@(foreach($d in $s.Dogs){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}});Cats=@(foreach($d in $s.Cats){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}});Etcs=@(foreach($d in $s.Etcs){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}})} }
+function Copy-Set($s){ @{Area=$s['Area'];Count=$s['Count'];CatN=$s['CatN'];EtcN=$s['EtcN'];Upd=$s['Upd'];Peek=$s['Peek'];Mouse=$s['Mouse'];Dance=$s['Dance'];Ride=$s['Ride'];Size=$s.Size;Speed=$s.Speed;Ball=$s.Ball;Meal=$s.Meal;Auto=$s.Auto;Dogs=@(foreach($d in $s.Dogs){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}});Cats=@(foreach($d in $s.Cats){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}});Etcs=@(foreach($d in $s.Etcs){@{Breed=$d.Breed;Color=$d.Color;Name=$d.Name}})} }
 function New-Pic($id,$col,$w,$h){ $b=Find-Breed $id; $art=& $b.F (Find-Color $b $col)
   Load-X "<Viewbox $nsx Width='$w' Height='$h' IsHitTestVisible='False'><Canvas Width='170' Height='122'><Canvas Canvas.Left='14' Canvas.Top='4'><Ellipse Width='112' Height='9' Canvas.Left='20' Canvas.Top='110' Fill='#22000000'/>$art</Canvas></Canvas></Viewbox>" }
 function Brush($c){ New-Object Windows.Media.SolidColorBrush ([Windows.Media.ColorConverter]::ConvertFromString($c)) }
@@ -150,7 +156,7 @@ function Add-Choices($panel,$key,$labels,$base){
       if($script:tmp['Count']+$script:tmp['CatN']+$script:tmp['EtcN'] -lt 1){ $script:tmp[$snd.Tag[0]]=1; $pn[$snd.Tag[0]].Children[1].IsChecked=$true }
       elseif($snd.Tag[1] -gt 0){ $script:sel=@{Count=0;CatN=4;EtcN=8}[$snd.Tag[0]] }; Update-Ui }}); [void]$panel.Children.Add($r) } }
 function Save-Ui{
-  foreach($k in 'Count','CatN','EtcN','Etcs','Peek','Mouse','Dance','Ride','Cats','Size','Speed','Ball','Meal','Area','Dogs'){ $set[$k]=$script:tmp[$k] }; $set.Auto=[bool]$script:ui.Au.IsChecked
+  foreach($k in 'Count','CatN','EtcN','Etcs','Upd','Peek','Mouse','Dance','Ride','Cats','Size','Speed','Ball','Meal','Area','Dogs'){ $set[$k]=$script:tmp[$k] }; $set.Auto=[bool]$script:ui.Au.IsChecked
   try{ Save-Set; Set-AutoLnk }catch{ [void][Windows.MessageBox]::Show("保存できませんでした。`n$($_.Exception.Message)",'走る犬') }
   if([HI.Eng]::Rest){ Switch-Rest }
   Sync-Births $false
@@ -189,11 +195,12 @@ function Show-Ui{
    <StackPanel Orientation="Horizontal" Margin="0,7,0,0"><TextBlock Text="マウス" FontWeight="Bold" Width="110"/><StackPanel x:Name="PMouse" Orientation="Horizontal"/></StackPanel>
    <StackPanel Orientation="Horizontal" Margin="0,7,0,0"><TextBlock Text="ダンス" FontWeight="Bold" Width="110"/><StackPanel x:Name="PDance" Orientation="Horizontal"/></StackPanel>
    <StackPanel Orientation="Horizontal" Margin="0,7,0,0"><TextBlock Text="車・飛行機に乗る" FontWeight="Bold" Width="110" FontSize="13"/><StackPanel x:Name="PRide" Orientation="Horizontal"/></StackPanel>
+   <StackPanel Orientation="Horizontal" Margin="0,7,0,0"><TextBlock Text="新しい版" FontWeight="Bold" Width="110"/><StackPanel x:Name="PUpd" Orientation="Horizontal"/></StackPanel>
   </StackPanel></ScrollViewer>
  </DockPanel>
 </Window>
 "@
-  $u=@{}; foreach($n in 'Au','Ok','Ng','PArea','PCount','PCat','PEtc','Slots','SelT','Gal','Cols','Nm','Gr0','Gr1','PSize','PSpeed','PBall','PMeal','PPeek','PMouse','PDance','PRide'){ $u[$n]=$w.FindName($n) }; $script:ui=$u; $script:uiW=$w
+  $u=@{}; foreach($n in 'Au','Ok','Ng','PArea','PCount','PCat','PEtc','Slots','SelT','Gal','Cols','Nm','Gr0','Gr1','PSize','PSpeed','PBall','PMeal','PPeek','PMouse','PDance','PRide','PUpd'){ $u[$n]=$w.FindName($n) }; $script:ui=$u; $script:uiW=$w
   try{ $w.Icon=[Windows.Media.Imaging.BitmapFrame]::Create([Uri](Join-Path $PSScriptRoot 'hashiru.ico')) }catch{}
   foreach($b in $kinds){ $bt=New-Object Windows.Controls.Button; $bt.Tag=$b.Id; $bt.Width=114; $bt.Height=92; $bt.Margin='2'; $bt.Cursor='Hand'; $sp=New-Object Windows.Controls.StackPanel; [void]$sp.Children.Add((New-Pic $b.Id $b.Colors[0].Name 90 62)); $tx=New-Object Windows.Controls.TextBlock; $tx.Text=$b.Name.Replace('スコティッシュ','スコティッシュ '); $tx.FontSize=$(if($b.Name.Length -gt 10){9.5}else{11.5}); $tx.HorizontalAlignment='Center'; [void]$sp.Children.Add($tx); $bt.Content=$sp
     $bt.Add_Click({param($snd,$e) $x=Get-Slot $script:tmp $script:sel; if($x.Breed -ne $snd.Tag){ $x.Breed=$snd.Tag; $x.Color=(Find-Breed $snd.Tag).Colors[0].Name; $script:tmpB["$($script:sel)"]=@{Grow=$true} }; Update-Ui}); [void]$u.Gal.Children.Add($bt) }
@@ -208,6 +215,7 @@ function Show-Ui{
   Add-Choices $u.PMouse 'Mouse' @('追いかけない','たまに追いかける（4～8分に1回）') 0
   Add-Choices $u.PDance 'Dance' @('しない','少なめ（30～45分）','ふつう（15～25分）') 0
   Add-Choices $u.PRide 'Ride' @('乗らない','たまに乗る（4～8分）') 0
+  Add-Choices $u.PUpd 'Upd' @('自分で入れ直す','自動で新しくする（インターネットで確かめる）') 0
   Add-Choices $u.PPeek 'Peek' @('しない','フォルダを開いたら、のぞきに来る') 0
   $u.Au.IsChecked=$set.Auto
   $u.Gr0.Add_Click({ $script:tmpB["$($script:sel)"]=@{Grow=$false;Set=$true} }); $u.Gr1.Add_Click({ $script:tmpB["$($script:sel)"]=@{Grow=$true;Set=$true} })
@@ -238,6 +246,12 @@ $ball.Children[0].RenderTransform=New-Object Windows.Media.RotateTransform(0,9,9
 [HI.Eng]::AddHost($ball,18,18,$true); foreach($b in $bowls){ [HI.Eng]::AddHost($b,64,36,$true) }
 Sync-Births (-not $firstRun)
 [HI.Eng]::MakeTag(); Build-Dogs; [HI.Eng]::Start()
+# 新しくなったときは、みんなでお祝いする
+if($Updated){ foreach($p in [HI.Eng]::Pets){ [HI.Eng]::Cheer($p,'新しくなったよ') } }
+# ---- 自動で新しくする（update.ps1 を見えない窓で動かす。起動の1分後と、6時間ごと） ----
+function Start-Update{ if(-not $set['Upd'] -or $Test -or $ShotUi){ return }; $q=Join-Path $PSScriptRoot 'update.ps1'; if(-not (Test-Path -LiteralPath $q)){ return }
+  try{ Start-Process (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$q`"" -WindowStyle Hidden }catch{} }
+$script:ut=New-Object Windows.Threading.DispatcherTimer; $script:ut.Interval=[TimeSpan]::FromMinutes(1); $script:ut.Add_Tick({ $script:ut.Interval=[TimeSpan]::FromHours(6); Start-Update }); $script:ut.Start()
 # 画面の変化と日付の変わり目を見る
 $dt2=New-Object Windows.Threading.DispatcherTimer; $dt2.Interval=[TimeSpan]::FromSeconds(3); $dt2.Add_Tick({ Set-Area; if([HI.Eng]::Err -and -not $Test){ try{ [IO.File]::AppendAllText((Join-Path $PSScriptRoot 'error.txt'),[HI.Eng]::Err) }catch{}; [HI.Eng]::Err='' }; if((Get-Today) -ne $script:day -and -not [HI.Eng]::Ev -and -not $script:uiW){ $script:day=Get-Today; Build-Dogs } }); $dt2.Start()
 $wt=New-Object Windows.Threading.DispatcherTimer([Windows.Threading.DispatcherPriority]::Input);$wt.Interval=[TimeSpan]::FromMilliseconds(400);$wt.Add_Tick({ if($opened.WaitOne(0)){ Show-Ui } });$wt.Start()

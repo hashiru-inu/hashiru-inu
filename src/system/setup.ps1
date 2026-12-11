@@ -8,7 +8,8 @@ try{
   if($Mode -eq 'in'){
     [void](New-Item -ItemType Directory -Force $Base)
     foreach($q in 'soldiers.cs','error.txt'){ $q=Join-Path $Base $q; if(Test-Path -LiteralPath $q){ Remove-Item -LiteralPath $q -Force } }
-    foreach($n in 'app.ps1','breeds.ps1','cats.ps1','animals.ps1','engine.cs','norimono.cs','hashiru.ico'){ Copy-Item (Join-Path $PSScriptRoot $n) $Base -Force; Unblock-File (Join-Path $Base $n) }
+    # system フォルダのファイルを全部入れる（setup.ps1 だけは入れない）
+    foreach($f in @(Get-ChildItem -LiteralPath $PSScriptRoot -File|Where-Object{$_.Name -ne 'setup.ps1'})){ Copy-Item -LiteralPath $f.FullName $Base -Force; Unblock-File (Join-Path $Base $f.Name) }
     if(Test-Path -LiteralPath $old){ Remove-Item -LiteralPath $old -Force }
     $k=(New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
     $k.TargetPath=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -22,9 +23,9 @@ try{
     Write-Host '次からは、デスクトップの「走る犬」をダブルクリックしてください。'
   }else{
     $auto=Join-Path ([Environment]::GetFolderPath('Startup')) '走る犬.lnk'
-    foreach($q in @($lnk,$auto,$old)+@('app.ps1','breeds.ps1','cats.ps1','animals.ps1','engine.cs','norimono.cs','soldiers.cs','inu.ico','hashiru.ico','settings.json','settings_births.json','error.txt'|ForEach-Object{Join-Path $Base $_})){ if(Test-Path -LiteralPath $q){Remove-Item -LiteralPath $q -Force} }
+    foreach($q in @($lnk,$auto,$old)+@('app.ps1','breeds.ps1','cats.ps1','animals.ps1','engine.cs','norimono.cs','update.ps1','soldiers.cs','inu.ico','hashiru.ico','version.json','LICENSE_FluentEmoji.txt','settings.json','settings_births.json','error.txt','update_log.txt'|ForEach-Object{Join-Path $Base $_})+@(Get-ChildItem -LiteralPath $Base -File -ErrorAction SilentlyContinue|Where-Object{$_.Name -like 'an_*.png' -or $_.Name -like '*.new'}|ForEach-Object{$_.FullName})){ if(Test-Path -LiteralPath $q){Remove-Item -LiteralPath $q -Force} }
     if((Test-Path -LiteralPath $Base) -and -not (Get-ChildItem -LiteralPath $Base -Force)){ Remove-Item -LiteralPath $Base }
     Write-Host ''; Write-Host '犬と猫を止めて、アイコンと本体を消しました。'
   }
   exit 0
-}catch{ Write-Host ''; Write-Host 'うまくいきませんでした。この画面の写真を、渡してくれた人に見せてください。'; Write-Host $_.Exception.Message; exit 1 }
+}catch{ Write-Host ''; Write-Host 'うまくいきませんでした。この画面の写真を、渡してくれた人に見せてください。'; Write-Host $_.Exception.Message; exit 1 }

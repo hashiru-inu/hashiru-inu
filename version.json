@@ -1,0 +1,29 @@
+{
+ "version": "3.1",
+ "date": "2026-12-11",
+ "note": "動物を絵文字の絵にしました（14種類）。自動で新しくなるようにしました",
+ "files": {
+  "LICENSE_FluentEmoji.txt": "9906940f61b1f0b533fa7d99baf55178b2808fbe113ea51dfbfad8572ccd5f2b",
+  "an_beaver.png": "9a2a1039d97f97617bbdcb20a4b7494980dbceefb3272bde2f8f3200fb8b47f2",
+  "an_chipmunk.png": "f9cc4c702eff4a43f616ee16cc1dd64673f80b3bd1d832e5866cb853a9435d78",
+  "an_fox.png": "c1d5c0dd7ae44bb3738d383e0d6086d3ff6298c77516de5cea0eb4fe92d582a8",
+  "an_hamster.png": "81fceb1c8dde1e70717f99ae23f3319995ddec4b7a32de254413a414bbba34fb",
+  "an_honeybee.png": "428f81737b24cc2ae73d5e3483880b6b66bc1ecc7ececeebb1ff0ca82211a701",
+  "an_llama.png": "7fb18efc48debac218cb38332620d4219f9a7f95a27e7797d2cc3868a2d223ea",
+  "an_monkey.png": "51b6dded26821ad0fc7107636f7b6efe67cdb3bbccdb86ead91a53d1ec934a92",
+  "an_owl.png": "ae3433f60108b7ed737125e2a8fb5030d44c2e56ea9e9fab73e53183810856c1",
+  "an_panda.png": "4474b53fc38457d0886723c059cbe8954f4c2173cb0baa3e6c4ba1dde3de6e1e",
+  "an_penguin.png": "b4d9bac8338f3c9a4a86f03aceece83bdc19be31ecf5f6debc480c61fb0ea5ad",
+  "an_rabbit.png": "4821a5a85a59dadf3b36416f469ba0b4b5214b7670c63c24f5cb67d51fc949d0",
+  "an_raccoon.png": "d31bc7bf2ced5ed0e09b15aac61031739cd307eda85570ff9215dd3dc05f44ee",
+  "an_whale.png": "7ca4fd6c4bd6471bd6e50c6890a1806509830de02e2cabdeb631b6ab6288b084",
+  "animals.ps1": "cd34264213a65c51c4585df44f2bf6fb19ad43a17c230a64883cfb3f1e3831ec",
+  "app.ps1": "690a67e1480e86408cad9b023b29cd0efcac3dc279290315e7a702f69394a95c",
+  "breeds.ps1": "4c57b931f6d45e690474430d29d1d3a06bfefc8cdbda0324232d30694528dfe7",
+  "cats.ps1": "f11c5c2028799b821c0239173d957983b7d23f9bc854e4177a887422434514da",
+  "engine.cs": "d2b794a7bf1c514d1bf639e84b5566f8e8fd817daf41b4aae6b5f3e85c449dc9",
+  "hashiru.ico": "10d527609ce42c135e2194627ea33c69b2e89575cb516b0df145078e331bc49d",
+  "norimono.cs": "20ed7af971226677ebcd27e67f93dc25c3925134bf6a7dd5257245b1d43a832a",
+  "update.ps1": "6d0bf65e6df3384e7b193bbef8900de3b6d02ecf40681ea013a6c0fcd3c157ea"
+ }
+}
